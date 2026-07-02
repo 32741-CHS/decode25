@@ -23,9 +23,9 @@ public class Turret {
     public static double MAX_POWER = 0.6;
     public static double MAX_ACCEL = 0.02;
     public static double ANGLE_TOLERANCE = 1.5;
-    public static double MIN_ANGLE = -44;
-    public static double MAX_ANGLE = 20;
-    public static double SOFT_ZONE_DEG = 5.0;
+    public static double MIN_ANGLE = -100;
+    public static double MAX_ANGLE = 107;
+    public static double SOFT_ZONE_DEG = 3.0;
 
     private double lastPower = 0;
 
