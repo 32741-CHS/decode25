@@ -45,6 +45,8 @@ public class MainTeleOp extends OpMode {
     private boolean isFieldDriving = false;
     public static boolean isRed = false;
 
+    public static boolean calcFlywheel = false;
+
     private static final double TRIGGER_THRESHOLD = 0.5;
     private static final double STICK_DEADBAND = 0.15;
     private boolean turretManualMode = false;
@@ -79,6 +81,7 @@ public class MainTeleOp extends OpMode {
 
     @Override
     public void start() {}
+
     @Override
     public void loop() {
         gp1.update(pgp1.asCombinedFTCGamepad(gamepad1));
@@ -108,6 +111,10 @@ public class MainTeleOp extends OpMode {
         if (gp2.lt >= TRIGGER_THRESHOLD) {intake.eat();}
         if (gp2.a.isHeld()) { intake.invert();}
 
+        if (gp2.lb.wasPressed()) {
+            calcFlywheel = !calcFlywheel;
+        }
+
         if (gamepad2.a && gamepad2.right_trigger >= TRIGGER_THRESHOLD) {
             shooter.reverseFeed();
         } else if (gamepad2.right_trigger >= TRIGGER_THRESHOLD) {
@@ -129,9 +136,17 @@ public class MainTeleOp extends OpMode {
         } else {
             turretManualMode = false;
             if (goalTag != null) {
-                double bearing = Math.toDegrees(goalTag.ftcPose.bearing);
-                double angle = Ballistics.calculateTurretAngle(bearing, turret.getCurrentAngle());
-                turret.goTo(angle);
+                double tagAngle = Math.toDegrees(goalTag.ftcPose.bearing);
+                double tagDistance = goalTag.ftcPose.range;
+
+                double turretAngle = Ballistics.calculateTurretAngle(turret.getCurrentAngle(), tagAngle, tagDistance);
+                double flywheelRPS = Ballistics.calculateFlywheelRPS(tagDistance);
+
+                turret.goTo(turretAngle);
+
+                if (calcFlywheel) {
+                    shooter.setFlywheelRPS(flywheelRPS);
+                }
             }
         }
 
@@ -147,6 +162,7 @@ public class MainTeleOp extends OpMode {
         panelsTelemetry.addData("Drivetrain speed", drivetrain.getSpeedMultiplier());
         panelsTelemetry.addData("Turret angle", turret.getCurrentAngle());
         panelsTelemetry.addData("Turret error", turret.getErrorAngle());
+        panelsTelemetry.addData("Calc flywheel", calcFlywheel);
         panelsTelemetry.addData("Turret mode", turretManualMode ? "MANUAL" : "AUTO");
         panelsTelemetry.addData("Field Centric", isFieldDriving);
 

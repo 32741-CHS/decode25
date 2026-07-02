@@ -40,6 +40,10 @@ public class Shooter {
         return flywheel.getVelocity() / GOBILDA_5203_6000RPM;
     }
 
+    public void setFlywheelRPS(double rps) {
+        desiredFlywheelRPS = rps;
+    }
+
     public double getFeederPower() {
         return feeder.getPower();
     }
