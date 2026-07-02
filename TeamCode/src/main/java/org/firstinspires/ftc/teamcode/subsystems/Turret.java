@@ -5,7 +5,7 @@ import static org.firstinspires.ftc.teamcode.configs.TickRates.GOBILDA_5203_312R
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.configs.RobotHardware;
@@ -18,16 +18,19 @@ public class Turret {
     private final static double MOTOR_TO_TURRET_RATIO = 65.5 / 290;
 
     public static double desiredAngle;
+
     public static double kP = 0.03;
-    public static double kF = 0.04;
+    public static double kD = 0.0;
+    public static double kS = 0.04;
+
     public static double MAX_POWER = 0.6;
-    public static double MAX_ACCEL = 0.02;
+
     public static double ANGLE_TOLERANCE = 1.5;
     public static double MIN_ANGLE = -100;
-    public static double MAX_ANGLE = 107;
-    public static double SOFT_ZONE_DEG = 3.0;
+    public static double MAX_ANGLE = 103;
 
-    private double lastPower = 0;
+    private static ElapsedTime timer = new ElapsedTime();
+    private static double lastError;
 
     public Turret(RobotHardware hw) {
         turret = hw.turret;
@@ -59,37 +62,26 @@ public class Turret {
         double currentAngle = getCurrentAngle();
         double error = getErrorAngle();
 
+        double deltaTime = timer.seconds();
+        timer.reset();
+
         if (Math.abs(error) < ANGLE_TOLERANCE) {
-            turret.setPower(0);
-            lastPower = 0;
+            turret.setPower(0); lastError = 0;
             return;
         }
 
+        double s = Math.copySign(kS, error);
         double p = kP * error;
 
-        double ff = Math.copySign(kF, error);
-
-        double rawPower = p + ff;
-
-        double distToMin = currentAngle - MIN_ANGLE;
-        double distToMax = MAX_ANGLE - currentAngle;
-        double speedLimit = MAX_POWER;
-
-        if (error < 0 && distToMin < SOFT_ZONE_DEG) {
-            // moving toward minimum limit
-            speedLimit *= Math.max(0.1, distToMin / SOFT_ZONE_DEG);
-        } else if (error > 0 && distToMax < SOFT_ZONE_DEG) {
-            // moving toward maximum limit
-            speedLimit *= Math.max(0.1, distToMax / SOFT_ZONE_DEG);
+        double d = 0;
+        if (deltaTime > 0) {
+            d = ((error - lastError) / deltaTime) * kD;
         }
 
-        double clipped = Range.clip(rawPower, -speedLimit, speedLimit);
+        double rawPower = p + d + s;
+        double adjustedPower = Range.clip(rawPower, -MAX_POWER, MAX_POWER);
 
-        double delta = clipped - lastPower;
-        delta = Range.clip(delta, -MAX_ACCEL, MAX_ACCEL);
-        double power = lastPower + delta;
-
-        turret.setPower(power);
-        lastPower = power;
+        turret.setPower(adjustedPower);
+        lastError = error;
     }
 }
