@@ -18,7 +18,6 @@ import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
 import org.firstinspires.ftc.teamcode.utils.GamepadEx;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 @TeleOp(name = "Main TeleOp", group = "TeleOp")
 public class MainTeleOp extends OpMode {
@@ -112,7 +111,7 @@ public class MainTeleOp extends OpMode {
         if (gp2.x.wasPressed()) { shooter.toggleFlywheel();}
 
         // turret: right stick x for manual override, or auto-track the goal tag
-        AprilTagDetection goalTag = vision.getTagById(isRed ? RED_GOAL : BLUE_GOAL);
+        Vision.TrackedTarget goalTag = vision.trackTag(isRed ? RED_GOAL : BLUE_GOAL);
 
         double stickX = gamepad2.right_stick_x;
         if (Math.abs(stickX) > STICK_DEADBAND) {
@@ -125,8 +124,7 @@ public class MainTeleOp extends OpMode {
         } else {
             turretManualMode = false;
             if (goalTag != null) {
-                double bearing = Math.toDegrees(goalTag.ftcPose.bearing);
-                double angle = Ballistics.calculateTurretAngle(bearing, turret.getCurrentAngle());
+                double angle = Ballistics.calculateTurretAngle(goalTag.bearingDeg, turret.getCurrentAngle());
                 turret.goTo(angle);
             }
         }
@@ -147,8 +145,10 @@ public class MainTeleOp extends OpMode {
         panelsTelemetry.addData("Field Centric", isFieldDriving);
 
         if (goalTag != null) {
-            panelsTelemetry.addData("Tag distance", String.format("%.2f m", goalTag.ftcPose.range));
-            panelsTelemetry.addData("Tag bearing", String.format("%.1f deg", Math.toDegrees(goalTag.ftcPose.bearing)));
+            panelsTelemetry.addData("Tag distance", String.format("%.2f m", goalTag.rangeM));
+            panelsTelemetry.addData("Tag bearing", String.format("%.1f deg", goalTag.bearingDeg));
+            panelsTelemetry.addData("Raw bearing", String.format("%.1f deg", goalTag.rawCameraBearingDeg));
+            panelsTelemetry.addData("Tag age", String.format("%.0f ms", goalTag.ageMs));
         } else {
             panelsTelemetry.addData("Tag distance", "no tag");
         }

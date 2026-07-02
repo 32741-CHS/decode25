@@ -236,10 +236,17 @@ class ForwardTuner extends OpMode {
     public void loop() {
         follower.update();
 
-        telemetryM.debug("Distance Moved: " + follower.getPose().getX());
+        double distanceMoved = follower.getPose().getX();
+        double multiplier = DISTANCE / (distanceMoved / follower.getPoseTracker().getLocalizer().getForwardMultiplier());
+
+        telemetryM.debug("Distance Moved: " + distanceMoved);
         telemetryM.debug("The multiplier will display what your forward ticks to inches should be to scale your current distance to " + DISTANCE + " inches.");
-        telemetryM.debug("Multiplier: " + (DISTANCE / (follower.getPose().getX() / follower.getPoseTracker().getLocalizer().getForwardMultiplier())));
+        telemetryM.debug("Multiplier: " + multiplier);
         telemetryM.update(telemetry);
+
+        telemetry.addData("Forward distance moved", "%.3f in", distanceMoved);
+        telemetry.addData("FORWARD_TICKS_TO_INCHES", "%.12f", multiplier);
+        telemetry.update();
 
         drawCurrentAndHistory();
     }
@@ -284,10 +291,17 @@ class LateralTuner extends OpMode {
     public void loop() {
         follower.update();
 
-        telemetryM.debug("Distance Moved: " + follower.getPose().getY());
+        double distanceMoved = follower.getPose().getY();
+        double multiplier = DISTANCE / (distanceMoved / follower.getPoseTracker().getLocalizer().getLateralMultiplier());
+
+        telemetryM.debug("Distance Moved: " + distanceMoved);
         telemetryM.debug("The multiplier will display what your strafe ticks to inches should be to scale your current distance to " + DISTANCE + " inches.");
-        telemetryM.debug("Multiplier: " + (DISTANCE / (follower.getPose().getY() / follower.getPoseTracker().getLocalizer().getLateralMultiplier())));
+        telemetryM.debug("Multiplier: " + multiplier);
         telemetryM.update(telemetry);
+
+        telemetry.addData("Lateral distance moved", "%.3f in", distanceMoved);
+        telemetry.addData("STRAFE_TICKS_TO_INCHES", "%.12f", multiplier);
+        telemetry.update();
 
         drawCurrentAndHistory();
     }
@@ -333,10 +347,17 @@ class TurnTuner extends OpMode {
     public void loop() {
         follower.update();
 
-        telemetryM.debug("Total Angle: " + follower.getTotalHeading());
+        double totalHeading = follower.getTotalHeading();
+        double multiplier = ANGLE / (totalHeading / follower.getPoseTracker().getLocalizer().getTurningMultiplier());
+
+        telemetryM.debug("Total Angle: " + totalHeading);
         telemetryM.debug("The multiplier will display what your turn ticks to inches should be to scale your current angle to " + ANGLE + " radians.");
-        telemetryM.debug("Multiplier: " + (ANGLE / (follower.getTotalHeading() / follower.getPoseTracker().getLocalizer().getTurningMultiplier())));
+        telemetryM.debug("Multiplier: " + multiplier);
         telemetryM.update(telemetry);
+
+        telemetry.addData("Total angle", "%.3f rad", totalHeading);
+        telemetry.addData("TURN_TICKS_TO_INCHES", "%.12f", multiplier);
+        telemetry.update();
 
         drawCurrentAndHistory();
     }
