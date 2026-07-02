@@ -14,11 +14,12 @@ public class Shooter {
     private final DcMotorEx flywheel;
     private final DcMotor feeder;
 
-    public static double desiredFlywheelRPS = 13;
+    public static double DEFAULT_FLYWHEEL_RPS = 13.5;
+    public static double desiredFlywheelRPS = DEFAULT_FLYWHEEL_RPS;
     public static double desiredFeederPower = 0.7;
 
-    public static double flywheelKP = 6.5;
-    public static double flywheelKF = 6.5;
+    public static double flywheelKP = 15;
+    public static double flywheelKF = 11.5;
 
     public static boolean canSpinFlywheel = false;
 
@@ -34,6 +35,9 @@ public class Shooter {
         feeder = hw.feeder;
         feeder.setDirection(DcMotorSimple.Direction.FORWARD);
         feeder.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        desiredFlywheelRPS = DEFAULT_FLYWHEEL_RPS;
+        canSpinFlywheel = false;
     }
 
     public double getFlywheelRPS() {
@@ -56,8 +60,27 @@ public class Shooter {
     }
 
     public void toggleFlywheel() {
-        canSpinFlywheel = !canSpinFlywheel;
-        if (canSpinFlywheel) desiredFlywheelRPS = 13;
+        if (canSpinFlywheel) {
+            disableFlywheel();
+        } else {
+            enableFlywheel();
+        }
+    }
+
+    public void enableFlywheel() {
+        canSpinFlywheel = true;
+    }
+
+    public void disableFlywheel() {
+        canSpinFlywheel = false;
+    }
+
+    public void setFlywheelTargetRPS(double rps) {
+        desiredFlywheelRPS = Math.max(rps, 0);
+    }
+
+    public boolean isFlywheelReady(double toleranceRPS) {
+        return canSpinFlywheel && Math.abs(getFlywheelErrorRPS()) <= toleranceRPS;
     }
 
     public void feed() {

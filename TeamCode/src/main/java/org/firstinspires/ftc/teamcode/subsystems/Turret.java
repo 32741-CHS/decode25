@@ -21,10 +21,10 @@ public class Turret {
     public static double kP = 0.045;
     public static double kF = 0.05;
     public static double MAX_POWER = 0.85;
-    public static double MAX_ACCEL = 0.06;
+    public static double MAX_ACCEL = 0.25; // old: 0.06
     public static double ANGLE_TOLERANCE = 0.6;
-    public static double MIN_ANGLE = -44;
-    public static double MAX_ANGLE = 20;
+    public static double MIN_ANGLE = -80; // old: -44
+    public static double MAX_ANGLE = 80; // old: 20
     public static double SOFT_ZONE_DEG = 5.0;
 
     private double lastPower = 0;

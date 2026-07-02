@@ -159,6 +159,7 @@ public class Constants {
 
     public static class AutoPoses {
         public static Pose START = new Pose(12, 12, 0);
+        public static Pose TRIANGLE_POINT = new Pose(36, 12, 0);
         public static Pose SAFE_LINE = new Pose(36, 12, 0);
         public static Pose CENTER_FIELD = new Pose(36, 36, Math.toRadians(90));
         public static Pose SHOOTING_POSE = new Pose(24, 36, Math.toRadians(90));
