@@ -6,10 +6,10 @@ import org.firstinspires.ftc.teamcode.utils.MathEx;
 
 @Configurable
 public class Ballistics {
-    private static double[] DISTANCE_LOOKUP = {0.0, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5};
-    private static double[] SPEED_LOOKUP = {0.0, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5};
+    private static double[] DISTANCE_LOOKUP = {3.0};
+    private static double[] SPEED_LOOKUP = {16.5};
 
-    public static double CAMERA_OFFSET_CM;
+    public static double CAMERA_OFFSET_CM = 10.2;
 
 
     public static double calculateTurretAngle(double currentAngleDeg, double tagBearingDeg, double tagDistance) {
