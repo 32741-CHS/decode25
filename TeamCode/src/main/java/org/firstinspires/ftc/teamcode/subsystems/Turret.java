@@ -19,15 +19,15 @@ public class Turret {
 
     public static double desiredAngle;
 
-    public static double kP = 0.03;
+    public static double kP = 0.05;
     public static double kD = 0.0;
-    public static double kS = 0.04;
+    public static double kS = 0.085;
 
-    public static double MAX_POWER = 0.6;
+    public static double MAX_POWER = 0.75;
 
-    public static double ANGLE_TOLERANCE = 1.5;
-    public static double MIN_ANGLE = -100;
-    public static double MAX_ANGLE = 103;
+    public static double ANGLE_TOLERANCE = 1;
+    public static double MIN_ANGLE = -85;
+    public static double MAX_ANGLE = 61;
 
     private static ElapsedTime timer = new ElapsedTime();
     private static double lastError;
@@ -80,6 +80,12 @@ public class Turret {
 
         double rawPower = p + d + s;
         double adjustedPower = Range.clip(rawPower, -MAX_POWER, MAX_POWER);
+
+        if (error < 0 && currentAngle >= MAX_ANGLE) {
+            adjustedPower = 0;
+        } else if (error > 0 && currentAngle <= MIN_ANGLE) {
+            adjustedPower = 0;
+        }
 
         turret.setPower(adjustedPower);
         lastError = error;
