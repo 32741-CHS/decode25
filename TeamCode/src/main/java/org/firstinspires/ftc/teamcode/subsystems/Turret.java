@@ -29,6 +29,9 @@ public class Turret {
     public static double MIN_ANGLE = -85;
     public static double MAX_ANGLE = 61;
 
+    public static double SAFE_ZONE_ANGLE = 4;
+    public static double SAFE_ZONE_SPEED = 0.3;
+
     private static ElapsedTime timer = new ElapsedTime();
     private static double lastError;
 
@@ -81,10 +84,16 @@ public class Turret {
         double rawPower = p + d + s;
         double adjustedPower = Range.clip(rawPower, -MAX_POWER, MAX_POWER);
 
-        if (error < 0 && currentAngle >= MAX_ANGLE) {
-            adjustedPower = 0;
-        } else if (error > 0 && currentAngle <= MIN_ANGLE) {
-            adjustedPower = 0;
+        if (error < 0) {
+            if (currentAngle >= MAX_ANGLE) {adjustedPower = 0;}
+            else if (MAX_ANGLE - currentAngle <= SAFE_ZONE_ANGLE) {
+                adjustedPower = Math.min(adjustedPower, SAFE_ZONE_SPEED);
+            }
+        } else if (error > 0) {
+             if (currentAngle <= MIN_ANGLE) {adjustedPower = 0;}
+             else if (currentAngle - MIN_ANGLE <= SAFE_ZONE_ANGLE) {
+                 adjustedPower = Math.min(adjustedPower, SAFE_ZONE_SPEED);
+             }
         }
 
         turret.setPower(adjustedPower);
