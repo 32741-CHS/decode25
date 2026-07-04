@@ -19,7 +19,7 @@ public class Turret {
 
     public static double desiredAngle;
 
-    public static double kP = 0.05;
+    public static double kP = 0.045;
     public static double kD = 0.001;
     public static double kS = 0.085;
 
