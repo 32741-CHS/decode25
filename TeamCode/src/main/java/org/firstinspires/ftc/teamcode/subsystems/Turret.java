@@ -19,11 +19,11 @@ public class Turret {
 
     public static double desiredAngle;
 
-    public static double kP = 0.045;
+    public static double kP = 0.03;
     public static double kD = 0.001;
-    public static double kS = 0.085;
+    public static double kS = 0.05;
 
-    public static double MAX_POWER = 0.75;
+    public static double MAX_POWER = 0.85;
 
     public static double ANGLE_TOLERANCE = 1;
     public static double MIN_ANGLE = -85;
@@ -91,13 +91,13 @@ public class Turret {
         double adjustedPower = Range.clip(rawPower, -MAX_POWER, MAX_POWER);
 
         if (error < 0) {
-            if (currentAngle >= MAX_ANGLE) {adjustedPower = 0;}
-            else if (MAX_ANGLE - currentAngle <= SAFE_ZONE_ANGLE) {
-                adjustedPower = Math.min(adjustedPower, SAFE_ZONE_SPEED);
+            if (currentAngle <= MIN_ANGLE) { adjustedPower = 0; }
+            else if (currentAngle - MIN_ANGLE <= SAFE_ZONE_ANGLE) {
+                adjustedPower = Math.max(adjustedPower, -SAFE_ZONE_SPEED);
             }
         } else if (error > 0) {
-            if (currentAngle <= MIN_ANGLE) {adjustedPower = 0;}
-            else if (currentAngle - MIN_ANGLE <= SAFE_ZONE_ANGLE) {
+            if (currentAngle >= MAX_ANGLE) { adjustedPower = 0; }
+            else if (MAX_ANGLE - currentAngle <= SAFE_ZONE_ANGLE) {
                 adjustedPower = Math.min(adjustedPower, SAFE_ZONE_SPEED);
             }
         }
